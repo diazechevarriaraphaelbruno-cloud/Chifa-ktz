@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Chifa Katzumy · Mozos</title>
+<style>
+  :root {
+    --bg: #f4f4f1;
+    --ink: #191919;
+    --muted: #777;
+    --line: #e8e7e2;
+    --red: #a92e2b;
+    --red2: #842321;
+    --soft: #fbeceb;
+    --gold: #f59e0b;
+    --gold-bg: #fef3c7;
+    --gold-ink: #92400e;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea { font: inherit; }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Encabezado superior */
+  header {
+    background: #171717;
+    color: #fff;
+    padding: 10px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand { font-weight: 800; letter-spacing: .5px; line-height: 1.15; }
+  .brand small { display: block; color: #aaa; font-size: 10px; font-weight: 600; letter-spacing: 1.3px; }
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    border: 1px solid #ffffff30;
+    background: #ffffff12;
+    border-radius: 99px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #eee;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: transform .1s, background .15s;
+  }
+  .pill:active { transform: scale(.96); }
+
+  /* Layout principal */
+  .wrap {
+    max-width: 1140px;
+    margin: auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(315px, .72fr);
+    gap: 14px;
+  }
+  .panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px #1717170b;
+    padding: 14px;
+  }
+  .left { min-width: 0; }
+  .right {
+    position: sticky;
+    top: 72px;
+    height: calc(100dvh - 86px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .muted { color: var(--muted); font-size: 12px; }
+  .sectionhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 2px 0 12px;
+  }
+  .sectionhead h2, .carthead h2 { font-size: 16px; margin: 0; }
+  .field {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 11px;
+    padding: 11px 12px;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+  }
+  .field:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px #a92e2b16;
+  }
+
+  /* Estadísticas y cuadrícula de mesas */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 10px; color: var(--muted); }
+  .tablegrid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+  .tabletile {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    min-height: 58px;
+    padding: 8px 2px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tabletile:active { transform: scale(.96); }
+  .tabletile.busy {
+    background: var(--soft);
+    border-color: #e7b9b5;
+    color: #9b2925;
+  }
+  .tabletile.takeaway { grid-column: span 2; }
+  .tc { font-size: 10px; font-weight: 500; opacity: .85; }
+  .ta { font-size: 10px; font-weight: 800; }
+
+  /* Barra de herramientas de pedido */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+  .toolbar > div { flex: 1; text-align: center; }
+  .smallbtn {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background .15s, border-color .15s;
+  }
+  .smallbtn:active { background: #f4f4f1; }
+  .smallbtn.edit-on {
+    background: var(--gold-bg);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+    font-weight: 800;
+  }
+
+  /* Banner de Modo Edición de Carta */
+  .edit-banner {
+    display: none;
+    background: var(--gold-bg);
+    border: 1px solid #fcd34d;
+    color: var(--gold-ink);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  body.edit-mode .edit-banner { display: flex; }
+
+  /* Buscador y categorías */
+  .searchbox { position: relative; margin-bottom: 10px; }
+  .searchbox input { padding: 13px 42px 13px 14px; font-size: 16px; }
+  .searchbox button {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    border: 0;
+    background: #f1f1ee;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .chips {
+    display: flex;
+    gap: 7px;
+    overflow: auto;
+    padding: 2px 0 10px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 99px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+  }
+  .chip.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .resultsmeta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 10px;
+  }
+  .meta-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Grilla de platos */
+  .items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .item-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 92px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  body.edit-mode .item-card {
+    border-color: var(--gold);
+    background: #fffdf5;
+  }
+  .item-card.off { opacity: .55; background: #fafaf8; }
+  .item-main {
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 10px 38px 6px 11px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    color: inherit;
+  }
+  .item-main:active { background: #faf7f5; }
+  .item-main strong {
+    font-size: 13px;
+    line-height: 1.25;
+    display: block;
+  }
+  .item-edit-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #f8f8f6;
+    color: #555;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .item-edit-btn:active, body.edit-mode .item-edit-btn {
+    background: var(--gold-bg);
+    border-color: var(--gold);
+    color: var(--gold-ink);
+  }
+  .item-footer {
+    border: 0;
+    background: none;
+    padding: 4px 11px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+    text-align: left;
+  }
+  .price {
+    font-weight: 800;
+    color: var(--red);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .price.modified {
+    color: var(--gold-ink);
+    background: var(--gold-bg);
+    padding: 1px 6px;
+    border-radius: 6px;
+  }
+  .add { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .add.in {
+    color: #fff;
+    background: var(--red);
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-weight: 700;
+  }
+  .add.off-badge {
+    color: var(--red);
+    background: var(--soft);
+    border-radius: 99px;
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+  .quick-x2 {
+    border: 1px solid var(--line);
+    background: #f4f4f1;
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .quick-x2:active { background: var(--ink); color: #fff; }
+  .search-hint-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .split-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .split-box {
+    background: #fafaf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .empty { padding: 30px 10px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+
+  /* Carrito derecho */
+  .carthead { display: flex; justify-content: space-between; align-items: center; }
+  .cartitems { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+  .cartrow { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .carttop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 13px; }
+  .cartbottom { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button {
+    border: 0;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    background: #f0f0ed;
+    font-weight: 800;
+  }
+  .linkbtn { border: 0; background: none; color: var(--red); font-size: 12px; font-weight: 600; padding: 6px; }
+  .pb {
+    border: 0;
+    background: #f8e9e7;
+    color: var(--red);
+    font-weight: 800;
+    border-radius: 8px;
+    padding: 5px 9px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .pb.ed { background: var(--gold-bg); color: var(--gold-ink); }
+  .note { margin-top: 7px; font-size: 12px; padding: 7px 9px; }
+
+  /* Chips de notas rápidas por plato */
+  .quick-notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .qnote-chip {
+    border: 1px solid var(--line);
+    background: #f8f8f6;
+    color: #444;
+    border-radius: 99px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .qnote-chip:active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  /* Totales y cobro */
+  .totals { border-top: 1px solid var(--line); padding-top: 12px; }
+  .totalrow { display: flex; justify-content: space-between; margin: 5px 0; font-size: 13px; }
+  .grand { font-size: 20px; font-weight: 850; margin-top: 10px; }
+  .subhead { font-size: 11px; letter-spacing: 1.2px; color: var(--muted); font-weight: 800; margin: 14px 0 8px; }
+  .payment { display: flex; gap: 7px; }
+
+  /* Botones de billetes rápidos */
+  .bill-pills {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 7px;
+  }
+  .bill-btn {
+    border: 1px solid var(--line);
+    background: #f8f8f6;
+    border-radius: 8px;
+    padding: 8px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+  }
+  .bill-btn:active { background: var(--ink); color: #fff; }
+  .bill-pills.hidden { display: none; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .btn { border: 0; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 13px; }
+  .primary { background: var(--red); color: #fff; }
+  .primary:active { background: var(--red2); }
+  .secondary { background: #f0f0ed; color: #333; }
+  .wide { grid-column: 1 / -1; }
+  .footerhint { font-size: 11px; color: var(--muted); margin-top: 12px; }
+  .ptitle, .mobile-close, #mobileCartBar { display: none; }
+
+  /* Controles rápidos de precio dentro del modal */
+  .price-stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-btn {
+    border: 1px solid var(--line);
+    background: #f4f4f1;
+    border-radius: 11px;
+    padding: 11px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .step-btn:active { background: var(--ink); color: #fff; }
+
+  /* Notificación Toast y Modales */
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #202020;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 25;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+    box-shadow: 0 6px 20px #0004;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #00000088;
+    z-index: 15;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .overlay.on { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    width: min(520px, 100%);
+    max-height: 88dvh;
+    overflow: auto;
+  }
+  .modal h3 { margin: 0 0 10px; }
+  .modal label { display: block; font-size: 12px; font-weight: 700; margin: 11px 0 4px; color: #444; }
+  .modal p { margin: 6px 0; }
+  .modalactions { display: flex; gap: 8px; margin-top: 14px; }
+  .modalactions > * { flex: 1; }
+
+  /* Panel de administración y reportes */
+  .rowb {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    padding: 10px 0;
+    font-size: 13px;
+    text-align: left;
+  }
+  .mrow { display: flex; gap: 5px; align-items: center; margin: 6px 0; }
+  .mrow .field { padding: 8px; font-size: 13px; margin: 0; }
+  .mrow .field:first-child { flex: 1; min-width: 0; }
+  .mrow .field + .field { width: 76px; }
+  .bar { display: flex; align-items: center; gap: 6px; font-size: 11px; margin: 3px 0; }
+  .bar span { width: 38px; color: var(--muted); }
+  .bar div { flex: 1; }
+  .bar i { display: block; height: 10px; background: var(--red); border-radius: 5px; min-width: 2px; }
+  .bar b { width: 62px; text-align: right; }
+
+  /* Estados de vista: mesas vs pedido */
+  body:not(.vo) :is(.searchbox, .hint, #categories, .resultsmeta, #items, #toolbar, #orderPanel, .edit-banner, #smartSearchBar) { display: none !important; }
+  body.vo :is(#tableHead, #tableStats, #tableGrid) { display: none !important; }
+
+  /* Adaptación móvil */
+  @media (max-width: 760px) {
+    .wrap { display: block; padding: 10px; }
+    .tablegrid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.vo .wrap { padding-bottom: 92px; }
+    body.vo .right {
+      display: none;
+      position: fixed;
+      z-index: 12;
+      inset: auto 8px 8px;
+      height: min(85dvh, 720px);
+      box-shadow: 0 12px 50px #0004;
+    }
+    body.vo .right.open { display: block; }
+    body.vo #mobileCartBar {
+      display: flex;
+      position: fixed;
+      z-index: 10;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      border: 0;
+      border-radius: 15px 15px 0 0;
+      padding: 12px 17px calc(12px + env(safe-area-inset-bottom));
+      background: #171717;
+      color: #fff;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    #mobileCartBar span { display: flex; flex-direction: column; }
+    #mobileCartBar small { color: #bbb; font-size: 11px; }
+    .mobile-close { display: inline-block; }
+  }
+
+  /* Impresión de cuenta */
+  @media print {
+    header, .left, .actions, .payment, .bill-pills, .quick-notes, .linkbtn, .footerhint, .subhead, .qty button, #mobileCartBar { display: none !important; }
+    body { background: #fff; }
+    .wrap { display: block; padding: 0; }
+    .panel { border: 0; box-shadow: 0; }
+    .right { position: static; height: auto; display: block !important; }
+    .ptitle { display: block; font-size: 12px; margin-bottom: 6px; }
+    .note { border: 0; padding: 0; }
+    #dcBtn { display: inline !important; }
+    #pms { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">CHIFA KATZUMY<small>SISTEMA PARA MOZOS</small></div>
+  <div class="header-actions">
+    <button class="pill" id="cloud" title="Sincronización entre celulares">☁ Local</button>
+    <button class="pill" id="status" title="Abrir Caja, Reportes y Menú">📊 Caja · S/ 0.00</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel left">
+    <div class="sectionhead" id="tableHead">
+      <h2>Selecciona una mesa</h2>
+      <span class="muted">Toca para comenzar</span>
+    </div>
+    <div class="stats" id="tableStats"></div>
+    <div class="tablegrid" id="tableGrid"></div>
+
+    <div class="toolbar" id="toolbar">
+      <button class="smallbtn" id="backTables">← Mesas</button>
+      <div><b id="activeTableLabel"></b></div>
+      <button class="smallbtn" id="moveBtn">Trasladar</button>
+    </div>
+
+    <div class="edit-banner" id="editBanner">
+      <span>✎ MODO EDICIÓN: Toca cualquier plato para cambiar su precio</span>
+      <button type="button" class="smallbtn" id="exitEditBtn">Listo</button>
+    </div>
+
+    <div class="searchbox">
+      <input id="search" class="field" autocomplete="off" placeholder="Buscar: chaufa pollo, wantán, menos de 18, sin cebolla…">
+      <button id="clearSearch" aria-label="Limpiar">×</button>
+    </div>
+    <div id="smartSearchBar"></div>
+    <div class="muted hint" style="margin:-2px 0 10px">Busca con faltas (“chufa”, “langotino”), precio (“hasta 15”) o nota (“sin cebolla chaufa”). Atajos: <b>/</b> buscar · <b>Esc</b> cerrar.</div>
+
+    <nav class="chips" id="categories"></nav>
+
+    <div class="resultsmeta">
+      <div>
+        <b id="resultTitle"></b>
+        <span class="muted" id="resultCount" style="margin-left:6px"></span>
+      </div>
+      <div class="meta-actions">
+        <button type="button" class="smallbtn" id="toggleEditBtn">✎ Editar carta</button>
+        <button type="button" class="smallbtn" id="newDishBtn">+ Nuevo plato</button>
+        <button type="button" class="smallbtn" id="otroBtn">+ Otro</button>
+      </div>
+    </div>
+
+    <div class="items" id="items"></div>
+  </section>
+
+  <aside class="panel right" id="orderPanel">
+    <div class="carthead">
+      <div>
+        <h2 id="orderTitle"></h2>
+        <span class="muted" id="orderState"></span>
+      </div>
+      <div>
+        <button class="linkbtn" id="clearOrder">Vaciar</button>
+        <button class="linkbtn mobile-close" id="closeCart">Cerrar</button>
+      </div>
+    </div>
+
+    <div class="ptitle" id="ptitle"></div>
+    <div class="cartitems" id="cartItems"></div>
+
+    <div class="totals">
+      <div class="totalrow"><span>Subtotal</span><b id="subtotal"></b></div>
+      <div class="totalrow"><span>Adicionales</span><b id="extras"></b></div>
+      <div class="totalrow">
+        <button class="linkbtn" id="dcBtn" style="padding:0">+ Descuento</button>
+        <b id="dcv"></b>
+      </div>
+      <div class="totalrow grand"><span>Total</span><span id="total"></span></div>
+    </div>
+
+    <div class="subhead">COBRO Y CAMBIO</div>
+    <div class="chips" id="pms"></div>
+    <div class="payment">
+      <input id="paid" class="field" type="number" min="0" step="0.01" placeholder="Recibido S/" inputmode="decimal">
+      <input id="change" class="field" readonly placeholder="Vuelto">
+    </div>
+    <div class="bill-pills" id="billPills">
+      <button type="button" class="bill-btn" data-bill="exact">Exacto</button>
+      <button type="button" class="bill-btn" data-bill="10">S/ 10</button>
+      <button type="button" class="bill-btn" data-bill="20">S/ 20</button>
+      <button type="button" class="bill-btn" data-bill="50">S/ 50</button>
+      <button type="button" class="bill-btn" data-bill="100">S/ 100</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" id="sendOrderBtn">📲 Enviar pedido</button>
+      <button class="btn secondary" id="splitBtn">✂ Dividir</button>
+      <button class="btn secondary" id="printBtn">Imprimir cuenta</button>
+      <button class="btn primary" id="closeBtn">Cerrar / cobrar</button>
+    </div>
+    <div class="footerhint">Los pedidos y precios editados se guardan en este equipo. Configura ☁ Local arriba para compartir entre mozos.</div>
+  </aside>
+</main>
+
+<button id="mobileCartBar">
+  <span><b id="mqty"></b><small id="mtot"></small></span>
+  <strong>Ver pedido →</strong>
+</button>
+
+<div class="overlay" id="modal"><div class="modal" id="mc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 1. Catálogo base de Chifa Katzumy
+const M = {
+  "Bebidas": [
+    ["Jarra de chicha", 10], ["Vaso de chicha", 2], ["Inka Cola de vidrio personal", 3],
+    ["Coca Cola de vidrio personal", 3], ["Inka Cola descartable personal", 4],
+    ["Coca Cola descartable personal", 4], ["Agua", 3], ["Inka Cola gordita", 6],
+    ["Inka Cola 1 litro", 8], ["Coca Cola 1 litro", 8], ["Inka Cola 1.5 litros", 10],
+    ["Coca Cola 1.5 litros", 10], ["Inka Cola 2.5 litros", 14], ["Inka Cola 3 litros", 18],
+    ["Néctar", 3]
+  ],
+  "Platos dulces": [
+    ["Tipakay", 18], ["Tipakay de langostino", 25], ["Kalu Wantán con chaufa", 20],
+    ["Chancho con piña", 18], ["Chancho con durazno", 18], ["Chancho con tamarindo", 15],
+    ["Pollo con tamarindo", 15], ["Pollo con durazno", 17], ["Pollo con piña", 17],
+    ["Langostino con tamarindo", 22], ["Enrollado con piña y durazno", 25]
+  ],
+  "Platos especiales": [
+    ["Chijaukay con chaufa", 18], ["Chijaukay de langostino", 25], ["Chancho con champiñón", 18],
+    ["Pollo con champiñón", 18], ["Pollo en salsa de ostión", 17], ["Enrollado de pollo", 20],
+    ["Enrollado de langostino", 25], ["Taypa con chaufa", 20], ["Chicharrón de langostino", 25],
+    ["Chicharrón de pollo", 18]
+  ],
+  "Aeropuertos": [
+    ["Aeropuerto de pollo", 16], ["Aeropuerto de res", 17], ["Aeropuerto de chancho", 18],
+    ["Aeropuerto de langostino", 22], ["Aeropuerto salvaje", 25], ["Aeropuerto 3 sabores", 25],
+    ["Aeropuerto de langostino y pollo", 25], ["Aeropuerto de langostino y chancho", 25]
+  ],
+  "Combinados": [
+    ["Pollo con verdura", 15], ["Combinado de pollo", 16], ["Combinado de res", 17],
+    ["Combinado de chancho", 18], ["Combinado de langostino", 22], ["Combinado especial", 25],
+    ["Combinado 3 sabores", 25], ["Lomo saltado de res", 18], ["Saltado de pollo", 18],
+    ["Saltado oriental", 17], ["Chancho con verduras", 17], ["Langostino con verdura", 25]
+  ],
+  "Tallarines": [
+    ["Tallarín saltado de pollo", 14], ["Tallarín saltado de res", 16], ["Tallarín saltado de chancho", 18],
+    ["Tallarín saltado de langostino", 22], ["Tallarín especial", 22], ["Tallarín de pollo y langostino", 25],
+    ["Tallarín saltado 3 sabores", 25], ["Tallarín saltado de chancho con langostino", 25],
+    ["Tallarín de pollo con tausi", 17], ["Tallarín saltado con champiñón", 18], ["Tallarín de chancho con tausi", 17]
+  ],
+  "Sopas": [
+    ["Sopa Wantán simple", 10], ["Sopa Wantán especial", 13], ["Sopa Kion simple", 10],
+    ["Sopa Kion especial", 13], ["Sopa Fuchifu", 12], ["Sopa de pollo", 10],
+    ["Sustancia de res", 13], ["Sustancia de pollo", 13], ["Sopa Pac Pow", 14]
+  ],
+  "Chaufa": [
+    ["Chaufa de pollo", 14], ["Chaufa de res", 15], ["Chaufa de chancho", 17],
+    ["Chaufa de langostino", 22], ["Chaufa especial", 22], ["Chaufa 3 sabores", 25],
+    ["Chaufa de langostino y pollo", 25], ["Chaufa súper especial", 25], ["Chaufa de chancho y langostino", 25]
+  ],
+  "Adicionales": [
+    ["Porción de wantán", 8], ["Media porción de wantán", 4]
+  ]
+};
+
+// 2. Utilidades, estado y carga persistente desde localStorage
+const $ = s => document.querySelector(s);
+const LS = 'chifa-katzumy-v2';
+const T = [...Array(25)].map((_, i) => 'Mesa ' + (i + 1)).concat('Para llevar');
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const money = n => 'S/ ' + Number(n || 0).toFixed(2);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = () => new Date().toLocaleDateString('en-CA');
+
+const AL = {
+  gaseosa: 'cola', helada: 'cola', chela: 'cola', refresco: 'chicha',
+  camaron: 'langostino', camarones: 'langostino', langostinos: 'langostino',
+  cerdo: 'chancho', chicharron: 'chancho', carne: 'res', vacuno: 'res',
+  arroz: 'chaufa', chifa: 'chaufa', fideo: 'tallarin', fideos: 'tallarin',
+  tallarines: 'tallarin', aeropuertos: 'aeropuerto', combinados: 'combinado',
+  sopas: 'sopa', dulce: 'dulces', dulces: 'dulces', especial: 'especial'
+};
+const NOTE_PATTERNS = [
+  'sin cebolla', 'poco aji', 'poco ají', 'sin aji', 'sin ají', 'bien frito',
+  'sin verdura', 'sin verduras', 'para llevar', 'bien cocido', 'poco kion', 'sin kion'
+];
+const QUICK_NOTES = ['Sin cebolla', 'Poco ají', 'Para llevar', 'Sin verdura', 'Bien frito'];
+
+const ALL = [];
+Object.entries(M).forEach(([c, a]) => a.forEach(([n, p]) => ALL.push({
+  id: ALL.length, n, p, origN: n, origP: p, c, off: false, del: false, isCustom: false, s: norm(n + ' ' + c)
+})));
+const BASE = ALL.length;
+
+let S = { o: {}, v: [], t: {}, c: {}, d: {}, u: {}, p: {}, mx: {}, mn: [], mu: 0, mp: 0 };
+let cur = null, cat = 'Todos', q = '', pm = 'Efectivo', editMode = false, pinOk = false, rg = 7, mq = '';
+const PM = ['Efectivo', 'Yape', 'Plin', 'Tarjeta'];
+
+try {
+  const loaded = JSON.parse(localStorage.getItem(LS) || '{}');
+  S = Object.assign({ o: {}, v: [], t: {}, c: {}, d: {}, u: {}, p: {}, mx: {}, mn: [], mu: 0, mp: 0 }, loaded);
+} catch (e) {}
+
+S.u = S.u || {};
+S.p = S.p || {};
+S.mx = S.mx || {};
+S.mn = S.mn || [];
+
+// Distancia de Levenshtein acotada para tolerancia a errores tipográficos
+function editDist(a, b, maxD = 2) {
+  if (Math.abs(a.length - b.length) > maxD) return maxD + 1;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = maxD + 1;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      dp[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxD) return maxD + 1;
+  }
+  return dp[a.length][b.length];
+}
+
+// Analizador de búsqueda inteligente: filtros de precio, nota automática y sinónimos
+function parseSmartQuery(raw) {
+  let clean = norm(raw).trim();
+  let maxPrice = null;
+  let minPrice = null;
+  let extractedNote = '';
+
+  const maxMatch = clean.match(/(?:menos\s+de|hasta|max(?:imo)?|<=|<)\s*(?:s\/\.?\s*)?(\d+(?:\.\d+)?)/);
+  if (maxMatch) {
+    maxPrice = parseFloat(maxMatch[1]);
+    clean = clean.replace(maxMatch[0], ' ');
+  }
+  const minMatch = clean.match(/(?:mas\s+de|mayor\s+(?:a|de)|desde|min(?:imo)?|>=|>)\s*(?:s\/\.?\s*)?(\d+(?:\.\d+)?)/);
+  if (minMatch) {
+    minPrice = parseFloat(minMatch[1]);
+    clean = clean.replace(minMatch[0], ' ');
+  }
+
+  for (const pat of NOTE_PATTERNS) {
+    const nPat = norm(pat);
+    if (clean.includes(nPat)) {
+      extractedNote = pat.charAt(0).toUpperCase() + pat.slice(1);
+      clean = clean.replace(nPat, ' ');
+      break;
+    }
+  }
+
+  const rawTokens = clean.split(/\s+/).filter(Boolean);
+  let quickQty = 1;
+  const terms = [];
+
+  for (const tok of rawTokens) {
+    if (/^\d+$/.test(tok) && parseInt(tok, 10) >= 2 && parseInt(tok, 10) <= 20) {
+      quickQty = parseInt(tok, 10);
+    } else {
+      terms.push(AL[tok] || tok);
+    }
+  }
+
+  return { terms, maxPrice, minPrice, extractedNote, quickQty };
+}
+
+function scoreDish(item, terms, maxPrice, minPrice) {
+  if (maxPrice != null && item.p > maxPrice) return -1;
+  if (minPrice != null && item.p < minPrice) return -1;
+
+  const nNorm = norm(item.n);
+  const cNorm = norm(item.c);
+  const words = (nNorm + ' ' + cNorm).split(/[^a-z0-9.]+/).filter(Boolean);
+  let score = 0;
+
+  if (!terms.length) {
+    score = 10;
+  } else {
+    for (const term of terms) {
+      if (nNorm === term) {
+        score += 120;
+      } else if (nNorm.startsWith(term)) {
+        score += 80;
+      } else if (words.some(w => w.startsWith(term))) {
+        score += 55;
+      } else if (item.s.includes(term)) {
+        score += 35;
+      } else if (term.length >= 4) {
+        const bestDist = Math.min(...words.map(w => editDist(w, term, term.length >= 7 ? 2 : 1)));
+        if (bestDist <= (term.length >= 7 ? 2 : 1)) {
+          score += 22 - bestDist * 6;
+        } else {
+          return -1;
+        }
+      } else {
+        return -1;
+      }
+    }
+  }
+
+  const pop = S.c[item.id] || 0;
+  score += Math.min(25, pop * 1.5);
+  const hour = new Date().getHours();
+  if (hour >= 18 && item.c === 'Chaufa') score += 5;
+  if (hour >= 12 && hour <= 15 && item.c === 'Bebidas') score += 4;
+
+  if (item.off) score -= 500;
+  return score;
+}
+
+// Reconstruye el catálogo con todos los cambios guardados de forma permanente
+function mk() {
+  ALL.length = 0;
+  Object.entries(M).forEach(([c, a]) => a.forEach(([n, p]) => {
+    const id = ALL.length;
+    const x = S.mx[id];
+    const finalN = (x && x.n) ? x.n : n;
+    const finalP = (x && x.p != null) ? Number(x.p) : p;
+    const finalC = (x && x.c) ? x.c : c;
+    ALL.push({
+      id,
+      n: finalN,
+      p: finalP,
+      origN: n,
+      origP: p,
+      c: finalC,
+      off: !!(x && x.off),
+      del: !!(x && x.del),
+      isCustom: false,
+      s: norm(finalN + ' ' + finalC)
+    });
+  }));
+  S.mn.forEach((x, k) => {
+    if (!x) return;
+    ALL.push({
+      id: BASE + k,
+      n: x.n,
+      p: Number(x.p),
+      origN: x.n,
+      origP: Number(x.p),
+      c: x.c || 'Chaufa',
+      off: !!x.off,
+      del: !!x.del,
+      isCustom: true,
+      s: norm(x.n + ' ' + (x.c || ''))
+    });
+  });
+}
+mk();
+
+let pt, busy;
+const save2 = () => {
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+};
+const save = () => {
+  T.forEach(t => {
+    const g = sig(t);
+    if (g != snap[t]) {
+      snap[t] = g;
+      S.u[t] = Date.now();
+      S.p[t] = 1;
+    }
+  });
+  save2();
+  clearTimeout(pt);
+  pt = setTimeout(push, 600);
+};
+
+// Cálculos del pedido
+const L = t => S.o[t] || [];
+const qty = t => L(t).reduce((a, l) => a + l.q, 0);
+const gross = t => L(t).reduce((a, l) => a + l.p * l.q, 0);
+const disc = t => {
+  const d = S.d[t], g = gross(t);
+  return d ? Math.round(Math.min(g, d.k == 'p' ? g * d.v / 100 : d.v) * 100) / 100 : 0;
+};
+const tot = t => gross(t) - disc(t);
+const clr = t => { delete S.o[t]; delete S.t[t]; delete S.d[t]; };
+const sum = (a, f) => a.filter(f).reduce((s, l) => s + l.p * l.q, 0);
+
+// Toast y Modales
+let tt;
+const toast = m => {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 1800);
+};
+const openM = (h, f) => {
+  $('#mc').innerHTML = h;
+  $('#modal').classList.add('on');
+  if (f) {
+    setTimeout(() => {
+      const e = $(f);
+      if (e) { e.focus(); e.select && e.select(); }
+    }, 60);
+  }
+};
+const closeM = () => {
+  $('#modal').classList.remove('on');
+  pinOk = false;
+};
+
+function setEditMode(on) {
+  editMode = !!on;
+  document.body.classList.toggle('edit-mode', editMode);
+  const btn = $('#toggleEditBtn');
+  if (btn) {
+    btn.classList.toggle('edit-on', editMode);
+    btn.textContent = editMode ? '✓ Terminar edición' : '✎ Editar carta';
+  }
+}
+
+// Renderizado
+function rTop() {
+  const hoyTotal = S.v.filter(x => x.d == today() && !x.x).reduce((a, x) => a + x.m, 0);
+  $('#status').textContent = '📊 Caja · ' + money(hoyTotal);
+}
+
+function rTables() {
+  const b = T.slice(0, 25).filter(qty).length;
+  $('#tableStats').innerHTML = `
+    <div class="stat"><b>${b}</b><span>Ocupadas</span></div>
+    <div class="stat"><b>${25 - b}</b><span>Libres</span></div>
+    <div class="stat"><b>${money(T.reduce((a, t) => a + tot(t), 0))}</b><span>En pedidos</span></div>
+  `;
+  $('#tableGrid').innerHTML = T.map(t => {
+    const n = qty(t), w = t == 'Para llevar';
+    return `<button class="tabletile${n ? ' busy' : ''}${w ? ' takeaway' : ''}" data-t="${t}">
+      ${w ? 'Llevar' : 'M' + t.slice(5)}
+      <span class="tc">${n ? n + ' prod.' + (S.t[t] ? ' · ' + Math.round((Date.now() - S.t[t]) / 6e4) + ' min' : '') : 'Libre'}</span>
+      ${n ? `<span class="ta">${money(tot(t))}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function rCats() {
+  $('#categories').innerHTML = ['Todos', '★ Frecuentes', ...Object.keys(M)]
+    .map(c => `<button class="chip${c == cat ? ' active' : ''}" data-c="${c}">${c}</button>`)
+    .join('');
+}
+
+function rItems() {
+  const parsed = parseSmartQuery(q);
+  const fr = Object.keys(S.c).sort((a, b) => S.c[b] - S.c[a]).slice(0, 12).map(Number);
+
+  const smartBar = $('#smartSearchBar');
+  if (smartBar && q.trim()) {
+    const tags = [];
+    if (parsed.maxPrice != null) tags.push(`Hasta ${money(parsed.maxPrice)}`);
+    if (parsed.minPrice != null) tags.push(`Desde ${money(parsed.minPrice)}`);
+    if (parsed.extractedNote) tags.push(`Nota lista: "${parsed.extractedNote}"`);
+    if (parsed.quickQty > 1) tags.push(`Cantidad rápida: ×${parsed.quickQty}`);
+    smartBar.innerHTML = tags.length
+      ? `<div class="search-hint-tag">⚡ Búsqueda inteligente · ${tags.join(' · ')}</div>`
+      : '';
+  } else if (smartBar) {
+    smartBar.innerHTML = '';
+  }
+
+  const scored = ALL
+    .filter(i => !i.del && (cat == 'Todos' || i.c == cat || (cat[0] == '★' && fr.includes(i.id))))
+    .map(i => ({ item: i, sc: scoreDish(i, parsed.terms, parsed.maxPrice, parsed.minPrice) }))
+    .filter(x => x.sc >= 0)
+    .sort((a, b) => b.sc - a.sc || a.item.n.localeCompare(b.item.n))
+    .map(x => x.item);
+
+  $('#resultTitle').textContent = q.trim() ? 'Resultados inteligentes' : cat == 'Todos' ? 'Todos los productos' : cat;
+  $('#resultCount').textContent = '(' + scored.length + ')';
+
+  $('#items').innerHTML = scored.length
+    ? scored.map(i => {
+        const n = (L(cur).find(l => l.id == i.id) || {}).q;
+        const isEdited = !i.isCustom && (i.p !== i.origP || i.n !== i.origN);
+        let badge = '';
+        if (i.off) {
+          badge = `<span class="add off-badge">Agotado</span>`;
+        } else if (editMode) {
+          badge = `<span class="add" style="color:var(--gold-ink);font-weight:700">Editar</span>`;
+        } else {
+          badge = `<span class="add${n ? ' in' : ''}">${n ? '×' + n : '+ Agregar'}</span>`;
+        }
+        const x2Btn = (!i.off && !editMode)
+          ? `<button type="button" class="quick-x2" data-addx2="${i.id}" title="Agregar 2 unidades">+2</button>`
+          : '';
+        return `<div class="item-card${i.off ? ' off' : ''}">
+          <button type="button" class="item-edit-btn" data-editdish="${i.id}" title="Editar precio o disponibilidad">✎</button>
+          <button type="button" class="item-main" data-add="${i.id}">
+            <strong>${esc(i.n)}</strong>
+          </button>
+          <div class="item-footer">
+            <button type="button" data-add="${i.id}" style="border:0;background:none;padding:0;text-align:left;flex:1">
+              <span class="price${isEdited ? ' modified' : ''}">${money(i.p)}</span>
+            </button>
+            ${x2Btn}
+            <button type="button" data-add="${i.id}" style="border:0;background:none;padding:0">
+              ${badge}
+            </button>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div class="empty">Sin resultados${q ? `<br><br><button class="smallbtn" data-otro="${esc(q)}">+ Agregar “${esc(q)}” como otro</button>` : ''}</div>`;
+}
+
+function pay() {
+  const pills = $('#billPills');
+  if (pm != 'Efectivo') {
+    $('#change').value = '';
+    pills && pills.classList.add('hidden');
+    return;
+  }
+  pills && pills.classList.remove('hidden');
+  const t = tot(cur), p = parseFloat($('#paid').value);
+  $('#change').value = isNaN(p) ? '' : p >= t ? 'Vuelto ' + money(p - t) : 'Falta ' + money(t - p);
+}
+
+function rCart() {
+  const a = L(cur), s = sum(a, l => !l.x), e = sum(a, l => l.x), n = qty(cur);
+  $('#activeTableLabel').textContent = $('#orderTitle').textContent = cur;
+  $('#orderState').textContent = n ? n + (n > 1 ? ' productos' : ' producto') : 'Pedido vacío';
+  $('#ptitle').textContent = `Chifa Katzumy · ${cur} · ${new Date().toLocaleString('es-PE')}`;
+
+  $('#cartItems').innerHTML = a.length
+    ? a.map((l, i) => `
+      <div class="cartrow">
+        <div class="carttop">
+          <strong>${esc(l.n)}</strong>
+          <button class="pb${l.o != null && l.o != l.p ? ' ed' : ''}" data-e="${i}" title="Editar precio solo en este pedido">${money(l.p * l.q)} ✎</button>
+        </div>
+        <div class="cartbottom">
+          <div class="qty">
+            <button data-m="${i}">−</button>
+            <b>${l.q}</b>
+            <button data-p="${i}">+</button>
+          </div>
+          <button class="linkbtn" data-d="${i}">Quitar</button>
+        </div>
+        <input class="field note" data-note="${i}" placeholder="Nota: sin cebolla, poco ají…" value="${esc(l.note || '')}">
+        <div class="quick-notes">
+          ${QUICK_NOTES.map(qn => `<button type="button" class="qnote-chip" data-qn="${i}" data-qntxt="${qn}">+ ${qn}</button>`).join('')}
+        </div>
+      </div>`).join('')
+    : '<div class="empty">Aún no hay productos.<br>Toca un plato para agregarlo.</div>';
+
+  $('#subtotal').textContent = money(s);
+  $('#extras').textContent = money(e);
+  const dv = disc(cur), T2 = s + e - dv;
+  $('#dcv').textContent = dv ? '− ' + money(dv) : '';
+  $('#dcBtn').textContent = dv ? 'Descuento ✎' : '+ Descuento';
+  $('#total').textContent = money(T2);
+  $('#mqty').textContent = n + (n == 1 ? ' producto' : ' productos');
+  $('#mtot').textContent = money(T2);
+  $('#pms').innerHTML = PM.map(p => `<button class="chip${p == pm ? ' active' : ''}" data-pm="${p}">${p}</button>`).join('');
+  pay();
+}
+
+function go(t) {
+  cur = t;
+  q = '';
+  cat = 'Todos';
+  pm = 'Efectivo';
+  setEditMode(false);
+  $('#search').value = '';
+  $('#paid').value = '';
+  document.body.classList.add('vo');
+  rCats();
+  rItems();
+  rCart();
+  scrollTo(0, 0);
+}
+
+function back() {
+  cur = null;
+  setEditMode(false);
+  document.body.classList.remove('vo');
+  $('#orderPanel').classList.remove('open');
+  rTables();
+  rTop();
+  scrollTo(0, 0);
+}
+
+function changeQ(i, d) {
+  const a = L(cur), l = a[i];
+  if (!l) return;
+  l.q += d;
+  if (l.q < 1) a.splice(i, 1);
+  if (!a.length) clr(cur);
+  save();
+  rItems();
+  rCart();
+}
+
+function addItemToOrder(item, forceQty = null, autoNote = '') {
+  if (!item || item.off) return toast('Este plato está marcado como Agotado');
+  const parsed = parseSmartQuery(q);
+  const addCount = forceQty || (q.trim() ? parsed.quickQty : 1);
+  const noteToApply = autoNote || (q.trim() ? parsed.extractedNote : '');
+
+  const a = S.o[cur] || (S.o[cur] = []);
+  const l = a.find(x => x.id == item.id && x.p == item.p && (!noteToApply || (x.note || '').toLowerCase().includes(noteToApply.toLowerCase())));
+  if (l) {
+    l.q += addCount;
+    if (noteToApply && !(l.note || '').toLowerCase().includes(noteToApply.toLowerCase())) {
+      l.note = l.note ? `${l.note}, ${noteToApply}` : noteToApply;
+    }
+  } else {
+    a.push({ id: item.id, n: item.n, p: item.p, o: item.p, q: addCount, note: noteToApply, x: item.c == 'Adicionales' });
+  }
+  S.c[item.id] = (S.c[item.id] || 0) + addCount;
+  if (!S.t[cur]) S.t[cur] = Date.now();
+  save();
+  rItems();
+  rCart();
+  toast(addCount > 1 ? `+${addCount} ${item.n}` : `+ ${item.n}`);
+  navigator.vibrate && navigator.vibrate(15);
+}
+
+// Envío rápido del pedido (WhatsApp o Copiar texto)
+function formatOrderText() {
+  const a = L(cur);
+  const lines = [
+    `*CHIFA KATZUMY · ${cur}*`,
+    `Fecha: ${new Date().toLocaleString('es-PE')}`,
+    '-----------------------------',
+    ...a.map(l => `• ${l.q}x ${l.n} (${money(l.p * l.q)})${l.note ? ` _[${l.note}]_` : ''}`)
+  ];
+  const dv = disc(cur);
+  if (dv > 0) lines.push(`Descuento: − ${money(dv)}`);
+  lines.push('-----------------------------');
+  lines.push(`*TOTAL: ${money(tot(cur))}* (${pm})`);
+  return lines.join('\n');
+}
+
+function openSendOrderModal() {
+  const a = L(cur);
+  if (!a.length) return toast('Pedido vacío');
+  const text = formatOrderText();
+  const waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+
+  openM(`<h3>📲 Enviar pedido · ${esc(cur)}</h3>
+    <p class="muted">Envía el detalle por WhatsApp o cópialo al portapapeles.</p>
+    <textarea id="orderShareText" class="field" rows="8" style="font-size:12px;margin-top:8px">${esc(text)}</textarea>
+    <div class="modalactions">
+      <button type="button" class="btn secondary" id="copyOrderBtn">📋 Copiar</button>
+      <a class="btn primary" href="${waUrl}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">WhatsApp</a>
+    </div>`);
+
+  $('#copyOrderBtn').onclick = () => {
+    const ta = $('#orderShareText');
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast('Pedido copiado');
+    } catch (e) {
+      toast('Copia el texto seleccionado');
+    }
+  };
+}
+
+// División de cuenta: partes iguales o cobro parcial por ítems
+function openSplitModal() {
+  const a = L(cur);
+  if (!a.length) return toast('Pedido vacío');
+  const totalMesa = tot(cur);
+  const parts = a.map(l => ({ ...l, pick: 0 }));
+
+  const renderSplit = (ways = 2) => {
+    const pickedSum = parts.reduce((acc, p) => acc + p.pick * p.p, 0);
+    const evenShare = totalMesa / Math.max(2, ways);
+
+    openM(`<h3>✂ Dividir cuenta · ${esc(cur)}</h3>
+      <p class="muted">Total actual de la mesa: <b>${money(totalMesa)}</b></p>
+
+      <div class="split-box">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px">1. Partes iguales</div>
+        <div class="chips" id="splitWays">
+          ${[2, 3, 4, 5, 6].map(n => `<button type="button" class="chip${n === ways ? ' active' : ''}" data-sw="${n}">${n} partes</button>`).join('')}
+        </div>
+        <div class="totalrow grand" style="font-size:16px;margin-top:6px">
+          <span>Cada persona paga (${ways})</span>
+          <span>${money(evenShare)}</span>
+        </div>
+      </div>
+
+      <div class="split-box">
+        <div style="font-size:12px;font-weight:800;margin-bottom:4px">2. Cobrar ítems seleccionados ahora</div>
+        <div class="muted" style="margin-bottom:6px">Elige qué cantidad cobra esta persona; el resto queda en ${esc(cur)}.</div>
+        ${parts.map((p, idx) => `
+          <div class="split-row">
+            <div>
+              <strong>${esc(p.n)}</strong> <span class="muted">(${money(p.p)} c/u · hay ${p.q})</span>
+            </div>
+            <div class="qty">
+              <button type="button" data-spminus="${idx}">−</button>
+              <b>${p.pick}</b>
+              <button type="button" data-spplus="${idx}">+</button>
+            </div>
+          </div>
+        `).join('')}
+        <div class="totalrow grand" style="font-size:16px">
+          <span>Subtotal a cobrar</span>
+          <span>${money(pickedSum)}</span>
+        </div>
+        <div class="modalactions" style="margin-top:8px">
+          <button type="button" class="btn secondary" data-close>Cerrar</button>
+          <button type="button" class="btn primary" id="chargePickedBtn" ${pickedSum <= 0 ? 'disabled style="opacity:.45"' : ''}>Cobrar ${money(pickedSum)} (${pm})</button>
+        </div>
+      </div>
+    `);
+
+    document.querySelectorAll('[data-sw]').forEach(btn => {
+      btn.onclick = () => renderSplit(+btn.dataset.sw);
+    });
+    document.querySelectorAll('[data-spminus]').forEach(btn => {
+      btn.onclick = () => {
+        const i = +btn.dataset.spminus;
+        if (parts[i].pick > 0) parts[i].pick--;
+        renderSplit(ways);
+      };
+    });
+    document.querySelectorAll('[data-spplus]').forEach(btn => {
+      btn.onclick = () => {
+        const i = +btn.dataset.spplus;
+        if (parts[i].pick < parts[i].q) parts[i].pick++;
+        renderSplit(ways);
+      };
+    });
+
+    const chargeBtn = $('#chargePickedBtn');
+    if (chargeBtn && pickedSum > 0) {
+      chargeBtn.onclick = () => {
+        const chosenItems = parts.filter(p => p.pick > 0);
+        const amount = chosenItems.reduce((s, p) => s + p.pick * p.p, 0);
+        S.v.push({
+          i: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          ts: Date.now(),
+          s: 0,
+          it: chosenItems.map(p => [p.n, p.pick, p.p]),
+          dc: 0,
+          d: today(),
+          h: new Date().toTimeString().slice(0, 5),
+          t: cur + ' (parcial)',
+          m: amount,
+          pm
+        });
+        S.v = S.v.slice(-1000);
+
+        const nextOrder = [];
+        a.forEach((origLine, idx) => {
+          const rem = origLine.q - parts[idx].pick;
+          if (rem > 0) {
+            nextOrder.push({ ...origLine, q: rem });
+          }
+        });
+
+        if (nextOrder.length) S.o[cur] = nextOrder;
+        else clr(cur);
+
+        save();
+        closeM();
+        rTop();
+        rItems();
+        rCart();
+        toast(`Cobrado parcial ${money(amount)}`);
+      };
+    }
+  };
+
+  renderSplit(2);
+}
+
+// Editor rápido y permanente de plato
+function openDishEditorModal(id) {
+  const item = ALL.find(x => x.id === id);
+  if (!item) return;
+
+  const isModified = !item.isCustom && (item.p !== item.origP || item.n !== item.origN);
+
+  openM(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3 style="margin:0">✎ Editar plato de la carta</h3>
+      <span class="muted">${isModified ? 'Base: ' + money(item.origP) : 'Guardado local'}</span>
+    </div>
+
+    <label style="margin-top:6px">Precio permanente (S/)</label>
+    <div class="price-stepper">
+      <button type="button" class="step-btn" id="stepMinus">− S/ 1</button>
+      <input id="qep" class="field" type="number" step="0.50" min="0" inputmode="decimal" value="${item.p}" style="font-size:18px;font-weight:800;text-align:center">
+      <button type="button" class="step-btn" id="stepPlus">+ S/ 1</button>
+    </div>
+
+    <label>Nombre del plato</label>
+    <input id="qen" class="field" value="${esc(item.n)}">
+
+    <label>Categoría</label>
+    <select id="qec" class="field">
+      ${Object.keys(M).map(c => `<option value="${esc(c)}"${c === item.c ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+    </select>
+
+    <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;background:#fafaf8;border:1px solid var(--line);padding:10px 12px;border-radius:11px">
+      <span style="font-size:13px;font-weight:700">Disponibilidad: ${item.off ? '<span style="color:var(--red)">Agotado</span>' : '<span style="color:var(--green)">Disponible</span>'}</span>
+      <button type="button" class="smallbtn" id="qeOff">${item.off ? 'Marcar Disponible' : 'Marcar Agotado'}</button>
+    </div>
+
+    <div class="modalactions">
+      <button type="button" class="btn secondary" data-close>Cancelar</button>
+      <button type="button" class="btn primary" id="qeSave">Guardar cambios</button>
+    </div>
+
+    <div class="modalactions" style="margin-top:8px">
+      ${isModified ? `<button type="button" class="btn secondary" id="qeReset" style="font-size:12px">↺ Volver a original (${money(item.origP)})</button>` : ''}
+      ${item.isCustom ? `<button type="button" class="btn secondary" id="qeDelete" style="color:var(--red);font-size:12px">🗑 Eliminar plato</button>` : ''}
+    </div>
+  `, '#qep');
+
+  $('#stepMinus').onclick = () => {
+    const curVal = parseFloat($('#qep').value) || 0;
+    $('#qep').value = Math.max(0, curVal - 1).toFixed(2);
+  };
+  $('#stepPlus').onclick = () => {
+    const curVal = parseFloat($('#qep').value) || 0;
+    $('#qep').value = (curVal + 1).toFixed(2);
+  };
+
+  $('#qeOff').onclick = () => {
+    setM(item.id, { off: !item.off });
+    closeM();
+    toast(!item.off ? 'Plato marcado como Agotado' : 'Plato Disponible nuevamente');
+  };
+
+  const btnReset = $('#qeReset');
+  if (btnReset) {
+    btnReset.onclick = () => {
+      delete S.mx[item.id];
+      syncMenuChange();
+      if (cur) rItems();
+      closeM();
+      toast(`Restaurado a ${money(item.origP)}`);
+    };
+  }
+
+  const btnDelete = $('#qeDelete');
+  if (btnDelete) {
+    btnDelete.onclick = () => {
+      if (confirm(`¿Eliminar "${item.n}" de la carta?`)) {
+        setM(item.id, { del: 1 });
+        closeM();
+        toast('Plato eliminado');
+      }
+    };
+  }
+
+  $('#qeSave').onclick = () => {
+    const newName = $('#qen').value.trim();
+    const newPrice = parseFloat($('#qep').value);
+    const newCat = $('#qec').value;
+    if (!newName || isNaN(newPrice) || newPrice < 0) return toast('Ingresa un nombre y precio válido');
+    setM(item.id, { n: newName, p: newPrice, c: newCat });
+    closeM();
+    toast(`✓ Guardado: ${newName} (${money(newPrice)})`);
+  };
+}
+
+function openNewDishModal() {
+  const defaultCat = Object.keys(M).includes(cat) ? cat : 'Chaufa';
+  openM(`<h3>+ Nuevo plato en la carta</h3>
+    <label style="margin-top:4px">Nombre del plato</label>
+    <input id="nn" class="field" placeholder="Ej: Chaufa especial de casa">
+    <label>Precio (S/)</label>
+    <input id="np" class="field" type="number" step="0.50" min="0" inputmode="decimal" placeholder="0.00">
+    <label>Categoría</label>
+    <select id="nc" class="field">${Object.keys(M).map(c => `<option value="${esc(c)}"${c === defaultCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <div class="modalactions">
+      <button type="button" class="btn secondary" data-close>Cancelar</button>
+      <button type="button" class="btn primary" id="nok">Guardar en carta</button>
+    </div>`, '#nn');
+  $('#nok').onclick = () => {
+    const n = $('#nn').value.trim(), p = parseFloat($('#np').value), c = $('#nc').value;
+    if (!n || isNaN(p) || p < 0) return toast('Completa nombre y precio válido');
+    S.mn.push({ n, p, c });
+    syncMenuChange();
+    if (cur) rItems();
+    closeM();
+    toast(`✓ "${n}" agregado a ${c}`);
+  };
+}
+
+// Delegación global de clics
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,.overlay'), d = b && b.dataset;
+  if (!b) return;
+
+  if ((b.id == 'modal' && e.target == b) || 'close' in d) return closeM();
+  if (d.t) return go(d.t);
+  if (d.c) { cat = d.c; rCats(); return rItems(); }
+
+  if (d.editdish != null) return openDishEditorModal(+d.editdish);
+
+  if (d.add != null) {
+    const dishId = +d.add;
+    if (editMode) return openDishEditorModal(dishId);
+    const item = ALL.find(x => x.id === dishId);
+    return addItemToOrder(item);
+  }
+
+  if (d.addx2 != null) {
+    const item = ALL.find(x => x.id === +d.addx2);
+    return addItemToOrder(item, 2);
+  }
+
+  if (d.qn != null) {
+    const idx = +d.qn;
+    const l = L(cur)[idx];
+    if (!l) return;
+    const txt = d.qntxt;
+    const curNote = (l.note || '').trim();
+    if (!curNote.toLowerCase().includes(txt.toLowerCase())) {
+      l.note = curNote ? curNote + ', ' + txt : txt;
+      save();
+      rCart();
+    }
+    return;
+  }
+
+  if (d.bill != null) {
+    if (pm != 'Efectivo') return;
+    const total = tot(cur);
+    const val = d.bill === 'exact' ? total : parseFloat(d.bill);
+    $('#paid').value = val.toFixed(2);
+    pay();
+    return;
+  }
+
+  if (d.pt) return panel(d.pt);
+  if (d.rg) { rg = +d.rg; return panel('r'); }
+
+  if (d.mnew != null) {
+    openM(`<h3>Nuevo producto</h3>
+      <input id="nn" class="field" placeholder="Nombre del plato">
+      <input id="np" class="field" style="margin-top:8px" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Precio S/">
+      <select id="nc" class="field" style="margin-top:8px">${Object.keys(M).map(c => `<option>${c}</option>`).join('')}</select>
+      <div class="modalactions">
+        <button class="btn secondary" data-pt="m">Cancelar</button>
+        <button class="btn primary" id="nok">Agregar</button>
+      </div>`, '#nn');
+    $('#nok').onclick = () => {
+      const n = $('#nn').value.trim(), p = parseFloat($('#np').value);
+      if (!n || isNaN(p) || p < 0) return toast('Completa nombre y precio');
+      S.mn.push({ n, p, c: $('#nc').value });
+      syncMenuChange();
+      if (cur) rItems();
+      panel('m');
+    };
+    return;
+  }
+
+  if (d.mo != null) { setM(+d.mo, { off: !ALL.find(x => x.id == +d.mo).off }); return $('#ml').innerHTML = mlist(); }
+  if (d.md != null) {
+    const it = ALL.find(x => x.id == +d.md);
+    if (it && confirm('¿Eliminar ' + it.n + ' del menú?')) {
+      setM(+d.md, { del: 1 });
+      $('#ml').innerHTML = mlist();
+    }
+    return;
+  }
+
+  if (d.dl == 'b') return dl('respaldo-katzumy-' + today() + '.json', JSON.stringify(S), 'application/json');
+  if (d.dl == 'c') return dl('ventas-katzumy.csv', 'fecha,hora,mesa,pago,total,descuento,productos\n' + S.v.filter(x => !x.x).map(x => [x.d, x.h, x.t, x.pm || 'Efectivo', x.m.toFixed(2), (x.dc || 0).toFixed(2), '"' + (x.it || []).map(i => i[1] + 'x ' + i[0]).join(' | ') + '"'].join(',')).join('\n'), 'text/csv');
+
+  if (d.sd != null) {
+    const x = S.v[+d.sd];
+    openM(`<h3>${x.t} · ${x.h}</h3>
+      <p class="muted">${x.d} · ${x.pm || 'Efectivo'}${x.rsn ? ' · ' + esc(x.rsn) : ''}</p>
+      ${(x.it || []).map(([n, q, p]) => `<div class="totalrow"><span>${q} × ${n}</span><b>${money(q * p)}</b></div>`).join('') || '<span class="muted">Sin detalle</span>'}
+      ${x.dc ? `<div class="totalrow"><span>Descuento</span><b>− ${money(x.dc)}</b></div>` : ''}
+      <div class="totalrow grand"><span>Total</span><span>${money(x.m)}</span></div>
+      <div class="modalactions">
+        <button class="btn secondary" data-pt="v">Volver</button>
+        <button class="btn secondary" data-vd="${d.sd}">Anular</button>
+      </div>`);
+    return;
+  }
+
+  if (d.pm) { pm = d.pm; return rCart(); }
+  if (d.otro != null) return otro(d.otro);
+  if (d.vd != null) {
+    openM(`<h3>Anular cobro</h3>
+      <p class="muted">¿Anular este cobro de <b>${money(S.v[+d.vd].m)}</b>?</p>
+      <label>Motivo (opcional)</label>
+      <input id="vReason" class="field" placeholder="Ej: Error de mesa, cliente se retiró…">
+      <div class="modalactions">
+        <button type="button" class="btn secondary" data-pt="v">Cancelar</button>
+        <button type="button" class="btn primary" id="vConfirm">Confirmar anulación</button>
+      </div>`, '#vReason');
+    $('#vConfirm').onclick = () => {
+      const rsn = ($('#vReason').value || '').trim();
+      Object.assign(S.v[+d.vd], { x: 1, s: 0, rsn: rsn ? 'Anulado: ' + rsn : 'Anulado' });
+      save();
+      rTop();
+      sales();
+      toast('Cobro anulado');
+    };
+    return;
+  }
+
+  if (d.e != null) {
+    const l = L(cur)[d.e];
+    openM(`<h3>${esc(l.n)}</h3>
+      <label class="muted">Precio unitario en este pedido (S/)</label>
+      <input id="npx" class="field" type="number" step="0.01" min="0" inputmode="decimal" value="${l.p}">
+      <div class="modalactions">
+        <button class="btn secondary" id="rst">Original ${money(l.o ?? l.p)}</button>
+        <button class="btn primary" id="okp">Guardar</button>
+      </div>`, '#npx');
+    $('#okp').onclick = () => {
+      const v = parseFloat($('#npx').value);
+      if (isNaN(v) || v < 0) return toast('Precio inválido');
+      l.p = v;
+      save();
+      closeM();
+      rCart();
+      rItems();
+    };
+    $('#rst').onclick = () => {
+      l.p = l.o ?? l.p;
+      save();
+      closeM();
+      rCart();
+    };
+    return;
+  }
+
+  if (d.m != null) return changeQ(+d.m, -1);
+  if (d.p != null) return changeQ(+d.p, 1);
+  if (d.d != null) return changeQ(+d.d, -99);
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id == 'mq') {
+    mq = e.target.value;
+    $('#ml').innerHTML = mlist();
+  }
+  if (e.target.dataset.note != null) {
+    const l = L(cur)[e.target.dataset.note];
+    if (l) { l.note = e.target.value; save(); }
+  }
+});
+
+$('#search').oninput = e => { q = e.target.value; rItems(); };
+$('#clearSearch').onclick = () => { q = ''; $('#search').value = ''; rItems(); };
+$('#toggleEditBtn').onclick = () => { setEditMode(!editMode); rItems(); };
+$('#exitEditBtn').onclick = () => { setEditMode(false); rItems(); };
+$('#newDishBtn').onclick = openNewDishModal;
+$('#sendOrderBtn').onclick = openSendOrderModal;
+$('#splitBtn').onclick = openSplitModal;
+$('#backTables').onclick = back;
+$('#paid').oninput = pay;
+$('#mobileCartBar').onclick = () => $('#orderPanel').classList.add('open');
+$('#closeCart').onclick = () => $('#orderPanel').classList.remove('open');
+
+$('#clearOrder').onclick = () => {
+  if (L(cur).length && confirm('¿Vaciar el pedido de ' + cur + '?')) {
+    clr(cur);
+    save();
+    rItems();
+    rCart();
+  }
+};
+
+$('#printBtn').onclick = () => L(cur).length ? print() : toast('Pedido vacío');
+
+$('#moveBtn').onclick = () => {
+  if (!L(cur).length) return toast('No hay pedido que trasladar');
+  const f = T.filter(t => t != cur && !qty(t));
+  openM(`<h3>Trasladar ${cur}</h3>
+    <select class="field" id="mvTo">${f.map(t => `<option>${t}</option>`).join('')}</select>
+    <div class="modalactions">
+      <button class="btn secondary" data-close>Cancelar</button>
+      <button class="btn primary" id="mvOk">Trasladar</button>
+    </div>`);
+  $('#mvOk').onclick = () => {
+    const to = $('#mvTo').value;
+    S.o[to] = S.o[cur];
+    S.t[to] = S.t[cur];
+    if (S.d[cur]) S.d[to] = S.d[cur];
+    clr(cur);
+    cur = to;
+    save();
+    closeM();
+    rCart();
+    toast('Trasladado a ' + to);
+  };
+};
+
+$('#closeBtn').onclick = () => {
+  if (!L(cur).length) return toast('Pedido vacío');
+  const m = tot(cur);
+  if (!confirm(`Cobrar ${money(m)} · ${cur} · ${pm}?`)) return;
+  S.v.push({
+    i: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    ts: Date.now(),
+    s: 0,
+    it: L(cur).map(l => [l.n, l.q, l.p]),
+    dc: disc(cur),
+    d: today(),
+    h: new Date().toTimeString().slice(0, 5),
+    t: cur,
+    m,
+    pm
+  });
+  S.v = S.v.slice(-1000);
+  clr(cur);
+  save();
+  $('#paid').value = '';
+  back();
+  toast('Cobrado ' + money(m));
+};
+
+function otro(n = '') {
+  openM(`<h3>Otro producto (solo para esta mesa)</h3>
+    <input id="on" class="field" placeholder="Nombre" value="${esc(n)}">
+    <input id="op" class="field" style="margin-top:8px" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Precio S/">
+    <div class="modalactions">
+      <button class="btn secondary" data-close>Cancelar</button>
+      <button class="btn primary" id="ook">Agregar</button>
+    </div>`, n ? '#op' : '#on');
+  $('#ook').onclick = () => {
+    const nm = $('#on').value.trim(), p = parseFloat($('#op').value);
+    if (!nm || isNaN(p) || p < 0) return toast('Completa nombre y precio');
+    (S.o[cur] = S.o[cur] || []).push({ id: 'x' + Date.now(), n: nm, p, o: p, q: 1, x: false });
+    if (!S.t[cur]) S.t[cur] = Date.now();
+    save();
+    closeM();
+    rItems();
+    rCart();
+  };
+}
+$('#otroBtn').onclick = () => otro();
+
+$('#dcBtn').onclick = () => {
+  const d = S.d[cur];
+  openM(`<h3>Descuento</h3>
+    <input id="dv" class="field" inputmode="decimal" placeholder="5 = S/ 5  ·  10% = porcentaje" value="${d ? d.v + (d.k == 'p' ? '%' : '') : ''}">
+    <label>Motivo (opcional)</label>
+    <input id="dr" class="field" placeholder="Ej: Cortesía, cliente frecuente…">
+    <div class="modalactions">
+      <button type="button" class="btn secondary" id="dx">Quitar</button>
+      <button type="button" class="btn primary" id="dok">Aplicar</button>
+    </div>`, '#dv');
+  $('#dx').onclick = () => { delete S.d[cur]; save(); closeM(); rCart(); };
+  $('#dok').onclick = () => {
+    const t = $('#dv').value.trim(), v = parseFloat(t);
+    if (!(v > 0)) return toast('Monto inválido');
+    S.d[cur] = { k: t.endsWith('%') ? 'p' : 's', v, r: ($('#dr').value || '').trim() };
+    save();
+    closeM();
+    rCart();
+  };
+};
+
+// Atajos de teclado
+document.addEventListener('keydown', e => {
+  const modalOpen = $('#modal').classList.contains('on');
+  if (e.key === 'Escape') {
+    if (modalOpen) return closeM();
+    if ($('#orderPanel').classList.contains('open')) $('#orderPanel').classList.remove('open');
+  }
+  if (e.key === '/' && !modalOpen && cur && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    const s = $('#search');
+    s && s.focus();
+  }
+  if (e.key === 'Enter' && modalOpen && !/TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    const primaryBtn = $('#mc .modalactions .btn.primary');
+    if (primaryBtn && document.activeElement !== primaryBtn) {
+      e.preventDefault();
+      primaryBtn.click();
+    }
+  }
+});
+
+// 3. Sincronización en tiempo real con Firebase Realtime Database
+S.v.forEach(x => { if (!x.i) { x.i = Math.random().toString(36).slice(2, 9); x.ts = 0; } });
+
+let CF = {}, es, ok = false, snap = {};
+try { CF = JSON.parse(localStorage.getItem('chifa-cfg') || '{}'); } catch (e) {}
+
+const sig = t => JSON.stringify([L(t), S.t[t] || 0, S.d[t] || 0]);
+const base = () => CF.u.replace(/\/+$/, '') + '/' + (CF.k || 'katzumy');
+const pendingSyncCount = () => Object.keys(S.p).length + S.v.filter(x => !x.s).length + (S.mp ? 1 : 0);
+const cloud = () => {
+  const qCnt = pendingSyncCount();
+  const suffix = qCnt > 0 ? ` (${qCnt})` : '';
+  $('#cloud').textContent = !CF.u ? `☁ Local${suffix}` : ok ? `☁ En línea${suffix}` : `☁ Sin red${suffix}`;
+};
+T.forEach(t => snap[t] = sig(t));
+
+function aT(k, v) {
+  const t = T[k];
+  if (!t || !v || (v.u || 0) <= (S.u[t] || 0)) return;
+  S.o[t] = v.l || [];
+  if (!S.o[t].length) delete S.o[t];
+  v.t ? S.t[t] = v.t : delete S.t[t];
+  v.d ? S.d[t] = v.d : delete S.d[t];
+  S.u[t] = v.u;
+  snap[t] = sig(t);
+  delete S.p[t];
+  save2();
+  if (!cur) rTables();
+  else if (cur == t && !/INPUT/.test(document.activeElement.tagName)) { rItems(); rCart(); }
+}
+
+function aV(k, v) {
+  if (!v) return;
+  const x = S.v.find(y => y.i == k);
+  if (!x) S.v.push({ ...v, i: k, s: 1 });
+  else if (v.x && !x.x) { x.x = 1; x.s = 1; }
+  else return;
+  S.v.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  save2();
+  rTop();
+}
+
+function aM(v) {
+  if (!v || (v.u || 0) <= (S.mu || 0)) return;
+  S.mx = Object.assign(S.mx || {}, v.mx || {});
+  if (Array.isArray(v.mn)) S.mn = v.mn;
+  S.mu = v.u;
+  S.mp = 0;
+  mk();
+  save2();
+  if (cur) rItems();
+}
+
+function ap(p, d) {
+  const a = p.split('/').filter(Boolean);
+  if (!a.length) {
+    d = d || {};
+    Object.entries(d.o || {}).forEach(([k, v]) => aT(k, v));
+    Object.entries(d.v || {}).forEach(([k, v]) => aV(k, v));
+    if (d.m) aM(d.m);
+  } else if (a[0] == 'm') {
+    aM(d);
+  } else {
+    const f = a[0] == 'o' ? aT : aV;
+    if (a.length == 1) Object.entries(d || {}).forEach(([k, v]) => f(k, v));
+    else if (a.length == 2) f(a[1], d);
+  }
+}
+
+async function push() {
+  if (!CF.u || busy) return;
+  busy = 1;
+  try {
+    const b = base();
+    for (const t of Object.keys(S.p)) {
+      const r = await fetch(`${b}/o/${T.indexOf(t)}.json`, {
+        method: 'PUT',
+        body: JSON.stringify({ l: L(t), t: S.t[t] || 0, d: S.d[t] || 0, u: S.u[t] })
+      });
+      if (!r.ok) throw 0;
+      delete S.p[t];
+    }
+    for (const x of S.v.filter(x => !x.s)) {
+      const { s, ...o } = x;
+      const r = await fetch(`${b}/v/${x.i}.json`, { method: 'PUT', body: JSON.stringify(o) });
+      if (!r.ok) throw 0;
+      x.s = 1;
+    }
+    if (S.mp) {
+      const r = await fetch(`${b}/m.json`, {
+        method: 'PUT',
+        body: JSON.stringify({ mx: S.mx, mn: S.mn, u: S.mu })
+      });
+      if (!r.ok) throw 0;
+      S.mp = 0;
+    }
+    ok = true;
+  } catch (e) {
+    ok = false;
+  }
+  busy = 0;
+  cloud();
+  save2();
+}
+
+function conn() {
+  if (es) es.close();
+  es = null;
+  ok = false;
+  cloud();
+  if (!CF.u) return;
+  es = new EventSource(base() + '.json');
+  es.onopen = () => { ok = true; cloud(); push(); };
+  es.onerror = () => { ok = false; cloud(); };
+  const h = e => { try { const m = JSON.parse(e.data); ap(m.path, m.data); } catch (x) {} };
+  es.addEventListener('put', h);
+  es.addEventListener('patch', h);
+}
+
+$('#cloud').onclick = () => {
+  openM(`<h3>Sincronizar mozos</h3>
+    <p class="muted">Pega la URL de tu Firebase Realtime Database para compartir mesas y precios en vivo. Vacío = solo este celular.</p>
+    <input id="cu" class="field" style="margin-top:8px" inputmode="url" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" value="${esc(CF.u || '')}">
+    <input id="ck" class="field" style="margin-top:8px" placeholder="Código del local (ej: katzumy-7k2)" value="${esc(CF.k || 'katzumy')}">
+    <div class="modalactions">
+      <button class="btn secondary" data-close>Cerrar</button>
+      <button class="btn primary" id="cok">Guardar</button>
+    </div>`);
+  $('#cok').onclick = () => {
+    CF = {
+      u: $('#cu').value.trim(),
+      k: $('#ck').value.trim().replace(/[^\w-]/g, '') || 'katzumy'
+    };
+    try { localStorage.setItem('chifa-cfg', JSON.stringify(CF)); } catch (e) {}
+    if (CF.u) {
+      T.forEach(t => { if (L(t).length) { S.p[t] = 1; S.u[t] = Date.now(); } });
+      if (Object.keys(S.mx).length || S.mn.length) { S.mp = 1; S.mu = Date.now(); }
+    }
+    save2();
+    closeM();
+    conn();
+    toast(CF.u ? 'Conectando…' : 'Modo local');
+  };
+};
+
+setInterval(() => (Object.keys(S.p).length || S.v.some(x => !x.s) || S.mp) && push(), 5000);
+const wake = () => document.visibilityState == 'visible' && CF.u && !ok && conn();
+document.addEventListener('visibilitychange', wake);
+addEventListener('online', wake);
+conn();
+
+// 4. Gestión del Menú, Reportes y Respaldos
+const dl = (n, t, m) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t], { type: m }));
+  a.download = n;
+  a.click();
+};
+
+function syncMenuChange() {
+  mk();
+  S.mu = Date.now();
+  S.mp = 1;
+  save2();
+  clearTimeout(pt);
+  pt = setTimeout(push, 300);
+}
+
+function setM(id, o) {
+  if (id < BASE) S.mx[id] = Object.assign(S.mx[id] || {}, o);
+  else Object.assign(S.mn[id - BASE], o);
+  syncMenuChange();
+  if (cur) rItems();
+}
+
+const mlist = () => ALL
+  .filter(i => !i.del && norm(i.n + ' ' + i.c).includes(norm(mq)))
+  .map(i => `<div class="mrow">
+    <input class="field" data-mi="${i.id}" value="${esc(i.n)}">
+    <input class="field" data-mp="${i.id}" type="number" step="0.01" inputmode="decimal" value="${i.p}">
+    <button class="smallbtn" data-mo="${i.id}">${i.off ? 'Agotado' : 'Hay'}</button>
+    <button class="linkbtn" data-md="${i.id}">✕</button>
+  </div>`).join('');
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.mi != null) {
+    if (t.value.trim()) { setM(+d.mi, { n: t.value.trim() }); toast('Nombre guardado'); }
+  } else if (d.mp != null) {
+    const p = parseFloat(t.value);
+    if (p >= 0) { setM(+d.mp, { p }); toast('Precio guardado'); }
+  } else if (t.id == 'rf' && t.files[0]) {
+    t.files[0].text().then(x => {
+      try {
+        const j = JSON.parse(x);
+        if (!j.o || !j.v) throw 0;
+        if (confirm('¿Reemplazar todos los datos de este celular?')) {
+          S = Object.assign({ o: {}, v: [], t: {}, c: {}, d: {}, u: {}, p: {}, mx: {}, mn: [], mu: 0, mp: 0 }, j);
+          save2();
+          location.reload();
+        }
+      } catch (e) {
+        toast('Archivo inválido');
+      }
+    });
+  }
+});
+
+function pinAsk() {
+  openM(`<h3>PIN del dueño</h3>
+    <input id="pn" class="field" type="password" inputmode="numeric" placeholder="PIN">
+    <div class="modalactions">
+      <button class="btn secondary" data-close>Cancelar</button>
+      <button class="btn primary" id="pok">Entrar</button>
+    </div>`, '#pn');
+  $('#pok').onclick = () => {
+    if ($('#pn').value == S.pin) { pinOk = true; panel(); }
+    else toast('PIN incorrecto');
+  };
+}
+
+function panel(t = 'v') {
+  if (S.pin && !pinOk) return pinAsk();
+  const V = S.v.filter(x => !x.x);
+  let h = `<div class="chips">${[['v', 'Ventas'], ['r', 'Reportes'], ['m', 'Menú'], ['d', 'Datos']]
+    .map(([k, n]) => `<button class="chip${k == t ? ' active' : ''}" data-pt="${k}">${n}</button>`).join('')}</div>`;
+
+  const sm = a => a.reduce((s, x) => s + x.m, 0);
+  const pb = a => Object.entries(a.reduce((o, x) => (o[x.pm || 'Efectivo'] = (o[x.pm || 'Efectivo'] || 0) + x.m, o), {}))
+    .map(([k, m]) => k + ' ' + money(m)).join(' · ') || 'Sin ventas';
+
+  if (t == 'v') {
+    const v = V.filter(x => x.d == today());
+    h += `<p><b style="font-size:22px">${money(sm(v))}</b> · ${v.length} cobros</p>
+      <p class="muted">${pb(v)}</p>` +
+      (v.slice().reverse().map(x => `<button class="rowb" data-sd="${S.v.indexOf(x)}"><span>${x.h} · ${x.t} · ${x.pm || 'Efectivo'}</span><b>${money(x.m)}</b></button>`).join('') || '<span class="muted">Aún sin cobros hoy</span>');
+  }
+
+  if (t == 'r') {
+    const ds = [...Array(rg)].map((_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA'));
+    const v = V.filter(x => ds.includes(x.d)), dd = {}, pr = {};
+    v.forEach(x => {
+      dd[x.d] = (dd[x.d] || 0) + x.m;
+      (x.it || []).forEach(([n, q, p]) => {
+        const r = pr[n] = pr[n] || [0, 0];
+        r[0] += q;
+        r[1] += q * p;
+      });
+    });
+    const mx = Math.max(1, ...ds.map(d => dd[d] || 0));
+    const top = Object.entries(pr).sort((a, b) => b[1][1] - a[1][1]).slice(0, 10);
+
+    h += `<div class="chips">${[1, 7, 30].map(k => `<button class="chip${k == rg ? ' active' : ''}" data-rg="${k}">${k == 1 ? 'Hoy' : k + ' días'}</button>`).join('')}</div>
+      <div class="stats">
+        <div class="stat"><b>${money(sm(v))}</b><span>Ventas</span></div>
+        <div class="stat"><b>${v.length}</b><span>Cobros</span></div>
+        <div class="stat"><b>${money(v.length ? sm(v) / v.length : 0)}</b><span>Ticket prom.</span></div>
+      </div>
+      <p class="muted">${pb(v)}</p>` +
+      (rg > 1 ? ds.slice(0, 14).reverse().map(d => `<div class="bar"><span>${d.slice(5)}</span><div><i style="width:${(dd[d] || 0) / mx * 100}%"></i></div><b>${money(dd[d] || 0)}</b></div>`).join('') : '') +
+      `<div class="subhead">MÁS VENDIDOS</div>` +
+      (top.map(([n, r]) => `<div class="totalrow"><span>${esc(n)} ×${r[0]}</span><b>${money(r[1])}</b></div>`).join('') || '<span class="muted">Se llena con los cobros nuevos.</span>');
+  }
+
+  if (t == 'm') {
+    h += `<input id="mq" class="field" placeholder="Buscar producto…" value="${esc(mq)}">
+      <button class="smallbtn" data-mnew style="margin:8px 0">+ Nuevo producto</button>
+      <div id="ml">${mlist()}</div>`;
+  }
+
+  if (t == 'd') {
+    h += `<p class="muted">Tus datos viven en este celular: haz respaldo seguido.</p>
+      <div class="modalactions">
+        <button class="btn primary" data-dl="b">Descargar respaldo</button>
+        <button class="btn secondary" data-dl="c">Ventas CSV</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Restaurar respaldo (.json)</p>
+      <input type="file" id="rf" accept=".json" class="field">
+      <p class="muted" style="margin-top:12px">PIN del panel (vacío = sin PIN)</p>
+      <input id="pnn" class="field" type="password" inputmode="numeric" value="${esc(S.pin || '')}">
+      <div class="modalactions"><button class="btn secondary" id="pns">Guardar PIN</button></div>`;
+  }
+
+  openM(h + '<div class="modalactions"><button class="btn secondary" data-close>Cerrar</button></div>');
+  if (t == 'd') {
+    $('#pns').onclick = () => {
+      S.pin = $('#pnn').value.trim() || undefined;
+      save2();
+      toast('PIN guardado');
+    };
+  }
+}
+
+function sales() { panel('v'); }
+$('#status').onclick = () => panel('v');
+
+// Inicialización
+rTables();
+rTop();
+setInterval(() => cur || rTables(), 3e4);
+
+let wl;
+const keep = async () => { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => document.visibilityState == 'visible' && keep());
+keep();
+</script>
+</body>
+</html>
